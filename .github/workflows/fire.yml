@@ -1,0 +1,37 @@
+# 有人選了一種釉：燒一只只屬於那個人的盞。
+name: 留一只盞
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: 要重燒的 issue 編號
+        required: true
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  fire:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, '留一只盞：')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number || inputs.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            kiln/target
+          key: kiln-${{ runner.os }}-${{ hashFiles('kiln/Cargo.lock', 'kiln/src/**') }}
+          restore-keys: kiln-${{ runner.os }}-
+      - name: 砌窯
+        run: cargo build --release --locked --manifest-path kiln/Cargo.toml
+      - name: 點火
+        run: kiln/fire.sh

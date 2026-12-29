@@ -1,0 +1,41 @@
+# 顧火：每天換一次火照，有新文章就替它燒一片封面。
+name: 顧火
+on:
+  schedule:
+    - cron: "17 0,12 * * *"
+  push:
+    branches: [main]
+    paths: ["notes/**", "kiln/src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tend
+
+jobs:
+  tend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            kiln/target
+          key: kiln-${{ runner.os }}-${{ hashFiles('kiln/Cargo.lock', 'kiln/src/**') }}
+          restore-keys: kiln-${{ runner.os }}-
+      - name: 砌窯
+        run: cargo build --release --locked --manifest-path kiln/Cargo.toml
+      - name: 讀取貢獻圖
+        run: kiln/contributions.sh "$GITHUB_REPOSITORY_OWNER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 燒火照
+        run: |
+          kiln/target/release/kiln trials
+          kiln/target/release/kiln notes
+      - name: 放上主頁
+        run: kiln/publish.sh "火照：$(date -u +%F)" data trials art/notes
