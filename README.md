@@ -67,7 +67,12 @@
 選得了釉色，選不了它長成什麼樣子：高矮、厚薄、紫斑落在哪裡，都由你的帳號與這一次的編號決定，不會有第二只。另有一種**曜變**，選不到，只能碰上。<br>
 <sub>The guestbook. Pick a glaze, leave a word if you like, press “Create”, and a bowl is fired for you alone.</sub>
 
-架子還空著，第一只等你來留。
+#### 架子
+
+<p><a href="https://github.com/nnnmdzz/nnnmdzz/issues/1" title="鈞紫 · nnnmdzz · 2026-12-29"><picture><source media="(prefers-color-scheme: dark)" srcset="shelf/0001-night.webp"><img src="shelf/0001-day.webp" width="24%" align="top" alt="鈞紫 · nnnmdzz · 2026-12-29"></picture></a></p>
+
+由新到舊：[nnnmdzz](https://github.com/nnnmdzz) 的鈞紫。<br>
+<sub>一共留下 1 只，碰上曜變 0 次。</sub>
 
 <br>
 
