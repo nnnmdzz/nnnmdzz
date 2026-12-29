@@ -7,7 +7,7 @@ use crate::math::*;
 use crate::slab::*;
 
 pub const W: usize = 846;
-pub const H: usize = 372;
+pub const H: usize = 392;
 const SEED: u64 = 33;
 
 /// 兩個孔：中心、半寬、半高、圓角。

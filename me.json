@@ -1,0 +1,19 @@
+{
+  "works": [
+    {"name": "Tap-Code", "icon": "prompt", "glaze": "plum", "link": "https://github.com/tapaixx/Tap-Code"},
+    {"name": "Header Rewrite", "icon": "letter", "glaze": "sky", "link": "https://github.com/tapaixx/codex-header-rewrite"},
+    {"name": "Window Reset", "icon": "hourglass", "glaze": "persimmon", "link": "https://github.com/tapaixx/codex-window-reset"},
+    {"name": "G7615 刷机包", "icon": "router", "glaze": "jun", "link": "https://github.com/tapaixx/ZWRT-G7615V1"},
+    {"name": "Private Signer", "icon": "seal", "glaze": "red", "link": "https://github.com/tapaixx/private-signer-ios"},
+    {"name": "ns-apns", "icon": "bell", "glaze": "black", "link": "https://github.com/nnnmdzz/ns-apns"}
+  ],
+  "glazes": [
+    {"name": "Rust", "glaze": "rust"},
+    {"name": "Dart", "glaze": "sky"},
+    {"name": "Go", "glaze": "blue"},
+    {"name": "Swift", "glaze": "persimmon"},
+    {"name": "TypeScript", "glaze": "jun"},
+    {"name": "Python", "glaze": "yellow"},
+    {"name": "Shell", "glaze": "black"}
+  ]
+}

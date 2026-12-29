@@ -1,11 +1,11 @@
-# 顧火：每天換一次火照，有新文章就替它燒一片封面。
-name: 顧火
+# 顾火：每天把一年的火照重燒一次；me.json 有變動時，連同作品的瓷牌與試釉片一起重燒。
+name: 顾火
 on:
   schedule:
     - cron: "17 0,12 * * *"
   push:
     branches: [main]
-    paths: ["notes/**", "kiln/src/**"]
+    paths: ["me.json", "kiln/src/**"]
   workflow_dispatch:
 
 permissions:
@@ -34,8 +34,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: 燒火照
-        run: |
-          kiln/target/release/kiln trials
-          kiln/target/release/kiln notes
+        run: kiln/target/release/kiln year
+      - name: 燒瓷牌
+        if: github.event_name != 'schedule'
+        run: kiln/target/release/kiln page me
       - name: 放上主頁
-        run: kiln/publish.sh "火照：$(date -u +%F)" data trials art/notes
+        run: kiln/publish.sh "火照：$(date -u +%F)" data art

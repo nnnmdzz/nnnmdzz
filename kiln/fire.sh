@@ -14,12 +14,12 @@ page="https://github.com/${GH_REPO%%/*}"
 case $result in
   fired) ;;
   full)
-    gh issue comment "$NUMBER" --body "今天的窯位滿了：同一個帳號一天最多燒三只，明天再來。"
+    gh issue comment "$NUMBER" --body "同一个账号每天最多留三只，请明天再来。"
     gh issue close "$NUMBER" --reason "not planned"
     exit 0
     ;;
   *)
-    gh issue comment "$NUMBER" --body "這個標題窯認不得。請回到[主頁]($page)，從六只盞裡選一只。"
+    gh issue comment "$NUMBER" --body "未识别该标题。请从[主页]($page)的六只盏里选一只。"
     gh issue close "$NUMBER" --reason "not planned"
     exit 0
     ;;
@@ -27,23 +27,17 @@ esac
 
 stem=$(printf 'shelf/%04d' "$((10#$NUMBER))")
 name=$(jq -r .name "$stem.json")
-note=$(jq -r .note "$stem.json")
-seed=$(jq -r .seed "$stem.json")
 kind=$(jq -r .kind "$stem.json")
-kiln/publish.sh "留一只盞：第 $NUMBER 號，$name" "$stem-day.webp" "$stem-night.webp" "$stem.json"
+kiln/publish.sh "留一只盏：$login，$name" "$stem-day.webp" "$stem-night.webp" "$stem.json"
 
 raw="https://raw.githubusercontent.com/$GH_REPO/main/$stem"
-lead="出窯了：**$name**。"
+lead="**$name**，已摆上[主页]($page)。谢谢。"
 if [[ $kind == yohen ]]; then
-  lead="出窯了。你選的不是它，火卻燒成了**曜變**。"
+  lead="你选的不是它，火却烧成了**$name**。已摆上[主页]($page)，谢谢。"
 fi
 gh issue comment "$NUMBER" --body-file - << REPLY
+<picture><source media="(prefers-color-scheme: dark)" srcset="$raw-night.webp"><img src="$raw-day.webp" width="420" alt="$name盏"></picture>
+
 $lead
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="$raw-night.webp"><img src="$raw-day.webp" width="420" alt="$name釉的盞"></picture>
-
-$note
-
-它已經擺上[架子]($page)。種子是 \`$seed\`，不會有第二只。謝謝你來。
 REPLY
 gh issue close "$NUMBER" --reason completed

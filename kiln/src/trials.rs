@@ -7,8 +7,10 @@ use crate::image::*;
 use crate::math::*;
 use crate::slab::*;
 
-/// 一欄的寬度：放大後剛好是整數格，切開才接得回去。
-pub const PITCH: f32 = 16.0;
+/// 一欄的寬度，以及兩側留白；右邊的空位是鉤子進來的地方。
+pub const PITCH: f32 = 15.0;
+pub const LEFT: f32 = 3.0;
+pub const W: usize = 846;
 pub const ROW: f32 = 20.0;
 pub const TOP: f32 = 7.0;
 pub const H: usize = 156;
@@ -32,6 +34,7 @@ struct Tile {
 
 fn tile(weeks: &[Week], px: f32, py: f32) -> Tile {
     let pitch = PITCH;
+    let px = px - LEFT;
     let (c, r) = ((px / pitch).floor(), ((py - TOP) / ROW).floor());
     let (ci, ri) = (c as usize, r as usize);
     let ok = c >= 0.0 && ci < weeks.len() && (0.0..7.0).contains(&r);
@@ -48,8 +51,8 @@ fn tile(weeks: &[Week], px: f32, py: f32) -> Tile {
 }
 
 /// 外形與孔：上窄下寬的小片。
-fn shape(t: &Tile) -> f32 {
-    if t.count.is_none() {
+fn shape(t: &Tile, gone: bool) -> f32 {
+    if t.count.is_none() || (gone && t.today) {
         return -9.0;
     }
     let mut g = Rng(t.seed ^ 0x51);
@@ -78,13 +81,19 @@ fn glazed(t: &Tile) -> f32 {
     coats(n) * sat(d / 0.9).sqrt() * mix(0.88, 1.2, sat(d / 9.0))
 }
 
-/// `heat` 是今天那一片的溫度。
-pub fn render(weeks: &[Week], r: f32, light: &Light, heat: f32) -> Canvas {
-    let (w, h) = ((weeks.len() as f32 * PITCH * r) as usize, (H as f32 * r) as usize);
+/// 今天那一片的中心在哪裡。
+pub fn today(weeks: &[Week]) -> (f32, f32) {
+    let d = weeks.last().map_or(0, |w| w.days.len());
+    (LEFT + (weeks.len() as f32 - 0.5) * PITCH, TOP + (d as f32 - 0.5) * ROW)
+}
+
+/// `heat` 是今天那一片的溫度；沒有就是已經被鉤走，留下一個空位。
+pub fn render(weeks: &[Week], r: f32, light: &Light, heat: Option<f32>) -> Canvas {
+    let (w, h) = ((W as f32 * r) as usize, (H as f32 * r) as usize);
     let at = move |x: usize, y: usize| ((x as f32 + 0.5) / r, (y as f32 + 0.5) / r);
     let inside = Field::from_fn(w, h, |x, y| {
         let (px, py) = at(x, y);
-        shape(&tile(weeks, px, py)) * r
+        shape(&tile(weeks, px, py), heat.is_none()) * r
     });
     let body = Field::from_fn(w, h, |x, y| {
         let d = inside.v[y * w + x] / r;
@@ -109,10 +118,9 @@ pub fn render(weeks: &[Week], r: f32, light: &Light, heat: f32) -> Canvas {
     });
     let p = Piece { r, inside, body, coats: coat, flush, tension: 0.9, thin: (0.10, 0.34), seed: 21 };
     let mut light = light.clone();
-    let hot = weeks.last().map(|k| (weeks.len(), k.days.len()));
-    if let Some((c, d)) = hot {
-        let pitch = PITCH;
-        light.embers.push(((c as f32 - 0.5) * pitch, TOP + (d as f32 - 0.5) * ROW, 7.0, v3(1.0, 0.28, 0.04) * 170.0));
+    if heat.is_some() {
+        let (x, y) = today(weeks);
+        light.embers.push((x, y, 7.0, v3(1.0, 0.28, 0.04) * 170.0));
     }
     let b = p.bake(&light);
     let base = hero::celadon();
@@ -136,7 +144,7 @@ pub fn render(weeks: &[Week], r: f32, light: &Light, heat: f32) -> Canvas {
         |_, _| clay.clone(),
         |px, py| {
             let t = tile(weeks, px, py);
-            if t.today { incandescent(heat - 0.22 * sat((-t.local.1 - 1.0) / 7.0) - 0.10 * sat((t.local.0.abs() - 2.0) / 4.0)) } else { V3::ZERO }
+            if t.today { incandescent(heat.unwrap_or(0.0) - 0.22 * sat((-t.local.1 - 1.0) / 7.0) - 0.10 * sat((t.local.0.abs() - 2.0) / 4.0)) } else { V3::ZERO }
         },
     )
 }

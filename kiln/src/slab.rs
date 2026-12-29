@@ -235,8 +235,9 @@ impl Piece {
                 let d = self.inside.at(x as i32, y as i32);
                 let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
                 let cover = sat(d + 0.5);
-                // 極淡的影子收到零，否則圖的四邊會透出一個方框。
-                let shade = light.shadow * ((1.0 - b.vis.get(cx * 0.5, cy * 0.5)) * 1.08 - 0.08).max(0.0) * frame(cx, cy);
+                // 極淡的影子平順地收到零，否則會看見一圈邊緣，圖的四邊也會透出一個方框。
+                let dim = 1.0 - b.vis.get(cx * 0.5, cy * 0.5);
+                let shade = light.shadow * dim * smooth(0.05, 0.34, dim) * frame(cx, cy);
                 let sh = light.shadow_color * shade;
                 if cover <= 0.0 {
                     *o = [sh.x, sh.y, sh.z, shade];

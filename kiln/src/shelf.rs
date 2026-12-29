@@ -12,12 +12,12 @@ const RARE: u64 = 36;
 const DAILY: usize = 3;
 
 pub fn title(k: Kind) -> String {
-    format!("留一只盞：{}", k.name())
+    format!("留一只盏：{}", k.name())
 }
 
 fn shoot(b: &Bowl, stem: &str) {
     for (day, name) in [(true, "day"), (false, "night")] {
-        burn(b, SIZE.0, SIZE.1, SPP, day, 0.0).save_webp(Path::new(&format!("{stem}-{name}.webp")), 84.0);
+        burn(b, SIZE.0, SIZE.1, SPP, day).save_webp(Path::new(&format!("{stem}-{name}.webp")), 84.0);
     }
 }
 
@@ -67,7 +67,7 @@ pub fn fire(asked: &str, login: &str, number: u64, date: &str) {
     shoot(&bowl, &stem);
     let j = json!({
         "number": number, "login": login, "date": date, "asked": kind.id(), "kind": got.id(), "name": got.name(),
-        "seed": format!("{seed:016x}"), "note": bowl.note(),
+        "seed": format!("{seed:016x}"),
     });
     std::fs::write(format!("{stem}.json"), serde_json::to_string_pretty(&j).unwrap() + "\n").unwrap();
     println!("fired");
